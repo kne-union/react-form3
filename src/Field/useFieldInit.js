@@ -10,6 +10,9 @@ const useFieldInit = ({ name, rule, label, interceptor, associations, noTrim, de
   associationsRef.current = associations;
   const defaultValueRef = useRef(defaultValue);
   defaultValueRef.current = defaultValue;
+  // interceptor 常为 JSX 内联对象；与 defaultValue 一样走 ref，避免引用变化反复触发 form:field:change
+  const interceptorRef = useRef(interceptor);
+  interceptorRef.current = interceptor;
   const invokeAssociations = useRef((...args) => {
     const callback = associationsRef.current && associationsRef.current.callback;
     return callback ? callback(...args) : undefined;
@@ -40,7 +43,7 @@ const useFieldInit = ({ name, rule, label, interceptor, associations, noTrim, de
         name,
         rule,
         label,
-        interceptor,
+        interceptor: interceptorRef.current,
         noTrim,
         id,
         groupName,
@@ -55,7 +58,7 @@ const useFieldInit = ({ name, rule, label, interceptor, associations, noTrim, de
         }
       });
     }
-  }, [fieldIsMount, emitter, name, rule, label, interceptor, noTrim, id, groupName, groupIndex, fieldRef, errMsg, preserve, associationFieldsKey, invokeAssociations]);
+  }, [fieldIsMount, emitter, name, rule, label, noTrim, id, groupName, groupIndex, fieldRef, errMsg, preserve, associationFieldsKey, invokeAssociations]);
 
   return fieldRef;
 };

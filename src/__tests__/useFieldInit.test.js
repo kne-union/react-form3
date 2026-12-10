@@ -81,4 +81,35 @@ describe('useFieldInit', () => {
     );
     unmount();
   });
+
+  test('interceptor 仅引用变化时不重复发 change', () => {
+    const emitter = createTestEmitter();
+    const { rerender, unmount } = renderHook(
+      useFieldInit,
+      {
+        name: 'namespace',
+        id: 'f1',
+        groupIndex: 0,
+        interceptor: {
+          input: value => value,
+          output: value => value
+        }
+      },
+      { wrapper: ({ children }) => createElement(Provider, { value: { formIsMount: true, emitter } }, children) }
+    );
+
+    emitter.emit.mockClear();
+    rerender({
+      name: 'namespace',
+      id: 'f1',
+      groupIndex: 0,
+      interceptor: {
+        input: value => value,
+        output: value => value
+      }
+    });
+
+    expect(emitter.emit.mock.calls.some(item => item[0] === 'form:field:change')).toBe(false);
+    unmount();
+  });
 });
