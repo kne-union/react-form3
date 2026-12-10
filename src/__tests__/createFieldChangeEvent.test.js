@@ -203,6 +203,7 @@ describe('createFieldChangeEvent', () => {
 
     const updatedField = formState.get('f1');
     expect(updatedField.value).toBe('旧值');
+    expect(formContextRef.current.emitter.emit).not.toHaveBeenCalledWith('form-field:input:f1', expect.anything());
   });
 
   test('赋值后触发 form-field:input 事件', async () => {
