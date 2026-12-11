@@ -1,9 +1,9 @@
 import get from 'lodash/get';
-import set from 'lodash/set';
 import unset from 'lodash/unset';
 import has from 'lodash/has';
 import merge from 'lodash/merge';
 import Field from './Field';
+import { formSet } from './formPath';
 
 const escapeRegExp = value => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -51,7 +51,7 @@ export const createPendingStore = () => {
       }
       forgotten.delete(path);
       paths.add(path);
-      set(data, path, value);
+      formSet(data, path, value);
     },
     hasPath(path) {
       if (!path || forgotten.has(path)) {
@@ -120,7 +120,7 @@ export const createPendingStore = () => {
         items.forEach(({ rest, value }) => {
           const nextPath = `${groupName}["${nextIdx}"]${rest}`;
           paths.add(nextPath);
-          set(data, nextPath, value);
+          formSet(data, nextPath, value);
           forgotten.delete(nextPath);
         });
       });

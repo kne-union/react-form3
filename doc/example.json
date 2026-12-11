@@ -92,6 +92,21 @@
       ]
     },
     {
+      "title": "数字 id map path",
+      "description": "字段名含纯数字段（如 feedback.marks.2822.isCheat）时按对象 map 写入，提交保留原 id；对照 GroupList 仍为数组",
+      "code": "./numeric-map-path.js",
+      "scope": [
+        {
+          "name": "_ReactForm",
+          "packageName": "@kne/current-lib_react-form"
+        },
+        {
+          "name": "antd",
+          "packageName": "antd"
+        }
+      ]
+    },
+    {
       "title": "字段关联",
       "description": "通过 associations 实现字段间的联动关系，支持单字段联动、多字段联动、分组联动和计算联动",
       "code": "./associations.js",

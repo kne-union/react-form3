@@ -86,6 +86,28 @@ describe('pendingFormData', () => {
     expect(store.getPath('text')).toBe('');
   });
 
+  test('setPath 数字 id 写入对象 map，不生成稀疏数组', () => {
+    const store = createPendingStore();
+    store.setPath('feedback.marks.2822.isCheat', true);
+    store.setPath('feedback.marks.99.cheatType', ['read']);
+    const data = store.getData();
+    expect(Array.isArray(data.feedback.marks)).toBe(false);
+    expect(store.getPath('feedback.marks.2822.isCheat')).toBe(true);
+    expect(store.getPath('feedback.marks.99.cheatType')).toEqual(['read']);
+    expect(data.feedback.marks).toEqual({
+      2822: { isCheat: true },
+      99: { cheatType: ['read'] }
+    });
+  });
+
+  test('setPath GroupList path 仍为数组', () => {
+    const store = createPendingStore();
+    store.setPath('users["0"].title', 'a');
+    store.setPath('users["1"].title', 'b');
+    expect(Array.isArray(store.getData().users)).toBe(true);
+    expect(store.getData().users).toEqual([{ title: 'a' }, { title: 'b' }]);
+  });
+
   test('mergeFormData 后字段能读到嵌套值', () => {
     const store = createPendingStore();
     store.mergeFormData({ score: { ai: 0.6, manual: 0.4 } });

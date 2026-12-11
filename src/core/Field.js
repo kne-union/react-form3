@@ -3,9 +3,9 @@ import get from 'lodash/get';
 import isNil from 'lodash/isNil';
 import clone from 'lodash/clone';
 import transform from 'lodash/transform';
-import set from 'lodash/set';
 import ruleValidate from './ruleValidate';
 import compileErrMsg from './compileErrMsg';
+import { formSet } from './formPath';
 
 export const FORM_FIELD_STATE_ENUM = {
   PRE_INIT: 'PRE_INIT',
@@ -121,7 +121,7 @@ class Field {
           return;
         }
         const fieldValue = field.getFieldValue();
-        set(result, Field.getFieldValuePath(field), fieldValue);
+        formSet(result, Field.getFieldValuePath(field), fieldValue);
       },
       {}
     );
