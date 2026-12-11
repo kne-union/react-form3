@@ -420,6 +420,33 @@ describe('Field 静态方法', () => {
     expect(Field.computedFormDataFormState(state)).toEqual({ username: 'b' });
   });
 
+  test('computedFormDataFormState 数字 id 字段名写入对象 map 而非稀疏数组', () => {
+    const cheat = createReadyField({ id: 'm1', name: 'feedback.marks.2822.isCheat' });
+    cheat.setValue(true);
+    const type = createReadyField({ id: 'm2', name: 'feedback.marks.99.cheatType' });
+    type.setValue(['read']);
+    const data = Field.computedFormDataFormState(
+      new Map([
+        [cheat.id, cheat],
+        [type.id, type]
+      ])
+    );
+    expect(Array.isArray(data.feedback.marks)).toBe(false);
+    expect(data.feedback.marks).toEqual({
+      2822: { isCheat: true },
+      99: { cheatType: ['read'] }
+    });
+  });
+
+  test('computedFormDataFormState GroupList path 仍为数组', () => {
+    const field = createField({ id: 'g1', name: 'title' });
+    field.setInfo({ groupName: 'users', groupIndex: 0, label: '标题' });
+    field.setValue('张三');
+    const data = Field.computedFormDataFormState(new Map([[field.id, field]]));
+    expect(Array.isArray(data.users)).toBe(true);
+    expect(data.users[0]).toEqual({ title: '张三' });
+  });
+
   test('stateToError 同一 Map 原地改校验后读到新错误', () => {
     const field = createReadyField();
     const state = new Map([[field.id, field]]);

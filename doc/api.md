@@ -193,6 +193,12 @@ interceptors.output.use('formatDate', value => {
 });
 ```
 
+### 字段 name 与嵌套 path
+
+- 点分 name（如 `feedback.marks.2822.isCheat`）中，**纯数字段一律按对象 map 的 key 写入**，不会建成稀疏数组。适合「按业务 id 索引」的嵌套结构。
+- 动态列表请用 `GroupList`；其 path 形如 `users["0"].title`，**只有这种 `["下标"]` 才会写成真正的数组**。
+- 不要用裸点分数字路径表达列表下标（如 `users.0.title`）；那会被当成对象 key `"0"`，而不是数组项。
+
 ### 赋值与字段重建
 
 - `setField` / `setFormData` 会写入 pending。字段尚未注册或仍处于 PRE_INIT 时不会丢弃；挂载后按 **pending > data 初值 > defaultValue** 回填。
@@ -208,9 +214,10 @@ interceptors.output.use('formatDate', value => {
 - `FormEvent` / `useOpenApi`：onFormDataChange 合并触发；已 mount 的 onReady 立即回调
 - `formFixes`：data 仅引用变化不重置 init
 - `GroupList`：defaultLength 不垫短数组；增删 clone 写回 init、不 splice 原数组
-- `Field`：computedFormDataFormState / stateToError 同一 Map 原地改值可读到新值
+- `Field`：computedFormDataFormState / stateToError 同一 Map 原地改值可读到新值；数字 id path 写入对象 map
+- `formPath`：点分数字段 → 对象；`["n"]` → 数组
 - `associations` / `useFieldInit` / `createFieldChangeEvent`：空 fields 不匹配；fields 变化后同步
 - `createFieldRemoveEvent`：preserve 默认写入 pending、`preserve={false}`、已 forget 不再写回
 - `createForgetGroupEvent` / `createResetEvent`
 - `fieldAssignLifecycle`：先 setField 后挂载、同 path 卸载再挂、声明消失、forget 后不回填
-- `pendingFormData`：对账、forgetByPrefix、mergeFormData
+- `pendingFormData`：对账、forgetByPrefix、mergeFormData；数字 id setPath 保持对象 map
